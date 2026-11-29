@@ -31,9 +31,14 @@ To run the workflow with a configured agent, use `swarm issue work "$ISSUE"`. Af
 
 ## Plan a group of contributions
 
-A parent issue tracks the outcome, and contributors claim its approved children. Compare the [community door roadmap](../Deep%20Field%20community%20door%20pair.yaml) with its [published children](https://github.com/supernovae/signal-lost/issues/56). Two games share a design brief and a final playthrough while different contributors build each door.
+A parent issue tracks the outcome, and contributors claim its approved children. In the [community door pilot](https://github.com/supernovae/signal-lost/issues/56), two games share a design brief and a final playthrough while different contributors build each door. Preview the tracked roadmap from the repository root.
 
-Maintainers can save a roadmap in the checkout and preview its children with `swarm repo plan --from "$ROADMAP"`, where `ROADMAP` is the file path. Check the proposed prerequisites and which children can run together. Publish the parent and draft children with `swarm repo plan --from "$ROADMAP" --apply`. Review each child before approving it with `swarm issue approve "$ISSUE"`.
+```bash
+ROADMAP='Deep Field community door pair.yaml'
+swarm repo plan --from "$ROADMAP"
+```
+
+Check the proposed prerequisites and which children can run together. Publish the parent and draft children with `swarm repo plan --from "$ROADMAP" --apply`. Review each child before approving it with `swarm issue approve "$ISSUE"`.
 
 ## Validation
 
