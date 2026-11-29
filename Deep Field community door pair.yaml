@@ -1,0 +1,58 @@
+- title: 'Keep door discovery tests valid when another community door ships'
+  objective: "Make the adventure discovery test accept a growing production catalog while detecting leaked fixtures and missing shipped content. Cover the browser game's existing Vitest fixture on Node 24. Engine and story changes are outside scope."
+  constraints:
+    - 'The exact two-door assertion in tests/unit/adventure.test.ts forces both new game PRs to edit the same test. Keep the bundled versus injected fixture distinction and the positive controls for the original doors.'
+  acceptance:
+    - 'A regression fixture reproduces the failure with an additional valid production-like door and passes after the correction.'
+    - 'The test still detects missing original door identities, accidental discovery of the test-only door and failure to discover the injected fixture. Exercise the existing host lifecycle.'
+  workflow: 'bugfix'
+  gate: 'agent'
+- title: 'Compare two optional BBS door mysteries in a Git-backed design brief'
+  objective: 'Decide how to implement Night Shift Switchboard and Dead Letter Office using the shipped declarative adventure vocabulary. Deliver docs/research/door-pair.md. New engine code, shared story facts, and changes to the existing chapter are outside scope.'
+  constraints:
+    - 'Use shipped content and history at 30bb629 as primary evidence, especially PRs #48, #50, #51 and #52. Separate observed file overlap from actual merge conflicts or duration.'
+    - 'Use the existing adventure checker and authoring guide as references. Each design needs its own player decision, wrong turn, completion signal and reward namespace.'
+  acceptance:
+    - 'Include a reproducible Git command and a Markdown table/chart of shared vs door-specific changed files for PRs #50/#51. State the sample and its limits.'
+    - 'Sketch each play loop as a GitHub-renderable Mermaid graph. Map every action to the existing JSON vocabulary and show which files each child owns.'
+    - 'Record go, revise or stop independently for each design, with reasons. If an engine change is necessary, give the maintainer a bounded follow-up and pause that door.'
+  workflow: 'feature'
+  gate: 'agent'
+- title: 'Build NIGHT SHIFT SWITCHBOARD as a community BBS door'
+  objective: 'Give a night operator a short puzzle routing three interrupted callers using clues on their line cards. Ship content/doors/night-shift-switchboard.json and its door-specific test on the existing adventure runtime. Main chapter gates, engine and shared catalog edits are outside scope.'
+  constraints:
+    - 'Use the reviewed design brief and keep the mystery optional. Give the player a readable clue for each route and a recoverable wrong order. Keep all earned state specific to this door.'
+  acceptance:
+    - 'A focused lifecycle test demonstrates clue inspection, a recoverable wrong route, correct routing and a single persisted door-specific reward after replay.'
+    - 'The door checker passes for night-shift-switchboard, the player can exit to the BBS, and the approval criteria can be verified offline on Node 24.'
+  workflow: 'feature'
+  gate: 'agent'
+  depends_on:
+    - 1
+    - 2
+- title: 'Build DEAD LETTER OFFICE as a community BBS door'
+  objective: 'Let a volunteer archivist decide which of two unsigned packets belongs in the delivery spool by comparing their contradictory receipts. Ship content/doors/dead-letter-office.json and its own test on the existing adventure runtime. Shared engine, story progression and other doors are outside scope.'
+  constraints:
+    - "Use the reviewed design brief. Give the player a meaningful evidence-based choice and a second way to investigate. Keep this door's reward and save slot independent of Switchboard."
+  acceptance:
+    - 'A focused lifecycle test covers inspecting evidence in either order, two distinguishable outcomes and persistence on re-entry without a duplicate reward.'
+    - 'The door checker passes for dead-letter-office and both outcomes can return to the BBS. Use readable terminal feedback and keyboard actions.'
+  workflow: 'feature'
+  gate: 'agent'
+  depends_on:
+    - 1
+    - 2
+- title: 'Verify both community doors from one BBS session'
+  objective: 'Verify both new doors together and give contributors a record of how the split worked. Cover one shared browser journey and a short Git-backed pilot result. New game mechanics and deployment changes are outside scope.'
+  constraints:
+    - 'Use tests/e2e/bbs.spec.ts for the shared journey after both game PRs merge. Chromium verification belongs in the existing Browser tests CI; the agent can author the test offline.'
+    - 'Use Git to compare predicted and actual write overlap. Only report retries or conflict counts when retained evidence supports them.'
+  acceptance:
+    - 'A keyboard journey enters both doors from Deep Field, returns to the BBS and verifies that one reward does not unlock or overwrite the other.'
+    - 'A short Markdown table in docs/research/door-pair-results.md links the merged revisions and compares their changed-file intersection with the earlier PR pair. Include a go/change decision for the next pair.'
+    - 'The PR checklist identifies the Browser tests job for the integrated journey and a maintainer playthrough.'
+  workflow: 'feature'
+  gate: 'agent'
+  depends_on:
+    - 3
+    - 4

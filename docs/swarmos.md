@@ -15,22 +15,30 @@ Use standard `attribution` for your real credit. Maintainers review the `creditK
 A WorkUnit is a GitHub issue with an objective, constraints, and acceptance criteria. You need the `swarm` CLI and write access, or `--fork` from your own fork.
 
 ```bash
-swarm issue claim <issue>
-cd .swarm/worktrees/issue-<issue>
+# Set ISSUE to the approved WorkUnit number and HARNESS and MODEL to the tools you used.
+swarm issue claim "$ISSUE"
+cd ".swarm/worktrees/issue-$ISSUE"
 npm ci
 # Read .swarm/active/WORKUNIT.md, then write .swarm/active/PLAN.md and TEST_PLAN.md
-swarm issue stage <issue> --phase plan --harness <name> --model <name>
-swarm issue review-plan <issue>
+swarm issue stage "$ISSUE" --phase plan --harness "$HARNESS" --model "$MODEL"
+swarm issue review-plan "$ISSUE"
 # Implement the approved plan
-swarm issue stage <issue> --phase implement --harness <name> --model <name>
-swarm issue submit <issue>
+swarm issue stage "$ISSUE" --phase implement --harness "$HARNESS" --model "$MODEL"
+swarm issue submit "$ISSUE"
 ```
 
-Submit opens a Draft PR. `swarm issue work <issue>` runs the same steps with a configured agent harness. A maintainer reviews the PR on GitHub before merging.
+To run the workflow with a configured agent, use `swarm issue work "$ISSUE"`. After validation, `swarm issue submit "$ISSUE"` opens the draft PR for maintainer review.
 
-## Epics on this repository
+## Plan a group of contributions
 
-Native `Epic` issue types need an organization, and this repository is owned by a personal account. So the Epic is a root issue with native sub-issues: [#1](https://github.com/supernovae/signal-lost/issues/1). It has no WorkUnit contract and no ready label, so it can't be claimed. Children are created with `swarm issue create --parent 1`. `swarm issue epic create` and `swarm repo plan --apply` refuse to run here; see [SwarmOS #369](https://github.com/supernovae/SwarmOS/issues/369).
+A parent issue tracks the outcome, and contributors claim its approved children. In the [community door pilot](https://github.com/supernovae/signal-lost/issues/56), two games share a design brief and a final playthrough while different contributors build each door. Preview the tracked roadmap from the repository root.
+
+```bash
+ROADMAP='Deep Field community door pair.yaml'
+swarm repo plan --from "$ROADMAP"
+```
+
+Check the proposed prerequisites and which children can run together. Publish the parent and draft children with `swarm repo plan --from "$ROADMAP" --apply`. Review each child before approving it with `swarm issue approve "$ISSUE"`.
 
 ## Validation
 
