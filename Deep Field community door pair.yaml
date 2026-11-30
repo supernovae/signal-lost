@@ -5,6 +5,8 @@
   acceptance:
     - 'A regression fixture reproduces the failure with an additional valid production-like door and passes after the correction.'
     - 'The test still detects missing original door identities, accidental discovery of the test-only door and failure to discover the injected fixture. Exercise the existing host lifecycle.'
+  expected_writes:
+    - tests/unit/adventure.test.ts
   workflow: 'bugfix'
   gate: 'agent'
 - title: 'Compare two optional BBS door mysteries in a Git-backed design brief'
@@ -16,6 +18,8 @@
     - 'Include a reproducible Git command and a Markdown table/chart of shared vs door-specific changed files for PRs #50/#51. State the sample and its limits.'
     - 'Sketch each play loop as a GitHub-renderable Mermaid graph. Map every action to the existing JSON vocabulary and show which files each child owns.'
     - 'Record go, revise or stop independently for each design, with reasons. If an engine change is necessary, give the maintainer a bounded follow-up and pause that door.'
+  expected_writes:
+    - docs/research/door-pair.md
   workflow: 'feature'
   gate: 'agent'
 - title: 'Build NIGHT SHIFT SWITCHBOARD as a community BBS door'
@@ -25,6 +29,9 @@
   acceptance:
     - 'A focused lifecycle test demonstrates clue inspection, a recoverable wrong route, correct routing and a single persisted door-specific reward after replay.'
     - 'The door checker passes for night-shift-switchboard, the player can exit to the BBS, and the approval criteria can be verified offline on Node 24.'
+  expected_writes:
+    - content/doors/night-shift-switchboard.json
+    - tests/unit/doors/night-shift-switchboard.test.ts
   workflow: 'feature'
   gate: 'agent'
   depends_on:
@@ -37,6 +44,9 @@
   acceptance:
     - 'A focused lifecycle test covers inspecting evidence in either order, two distinguishable outcomes and persistence on re-entry without a duplicate reward.'
     - 'The door checker passes for dead-letter-office and both outcomes can return to the BBS. Use readable terminal feedback and keyboard actions.'
+  expected_writes:
+    - content/doors/dead-letter-office.json
+    - tests/unit/doors/dead-letter-office.test.ts
   workflow: 'feature'
   gate: 'agent'
   depends_on:
@@ -51,6 +61,9 @@
     - 'A keyboard journey enters both doors from Deep Field, returns to the BBS and verifies that one reward does not unlock or overwrite the other.'
     - 'A short Markdown table in docs/research/door-pair-results.md links the merged revisions and compares their changed-file intersection with the earlier PR pair. Include a go/change decision for the next pair.'
     - 'The PR checklist identifies the Browser tests job for the integrated journey and a maintainer playthrough.'
+  expected_writes:
+    - tests/e2e/bbs.spec.ts
+    - docs/research/door-pair-results.md
   workflow: 'feature'
   gate: 'agent'
   depends_on:
