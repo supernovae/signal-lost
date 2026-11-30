@@ -5,6 +5,8 @@
   acceptance:
     - 'A regression fixture reproduces the failure with an additional valid production-like door and passes after the correction.'
     - 'The test still detects missing original door identities, accidental discovery of the test-only door and failure to discover the injected fixture. Exercise the existing host lifecycle.'
+  expected_writes:
+    - tests/unit/adventure.test.ts
   workflow: 'bugfix'
   gate: 'agent'
 - title: 'Compare two optional BBS door mysteries in a Git-backed design brief'
