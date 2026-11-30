@@ -122,6 +122,150 @@ test('keyboard first contact and relay trivia from a migrated completed save', a
   await expect(page.getByLabel('OBS>')).toBeFocused();
 });
 
+test('keyboard completes both community doors and preserves independent rewards', async ({
+  page,
+}) => {
+  const switchboardId = 'night-shift-switchboard';
+  const deadLetterId = 'dead-letter-office';
+  const switchboardReward = 'night-shift-switchboard-routed';
+  const deadLetterReward = 'dead-letter-office-filed';
+  const log = page.getByRole('log');
+  const system = log.locator('.system').last();
+  const door = log.locator('.door').last();
+  const tools = page.getByRole('navigation', { name: 'Tools' });
+  const button = (name: string) => tools.getByRole('button', { name, exact: true });
+  const logShift = button('[LOG SHIFT] Log shift');
+  const fileA = button('[FILE PACKET A] File packet A');
+  const fileB = button('[FILE PACKET B] File packet B');
+  const shiftEnding = 'Shift logged. All three callers routed.';
+  const filingEnding = 'Live packet accepted to the delivery spool.';
+  const type = (command: string) => typeCommand(page, 'BBS>', command);
+
+  async function signIn(): Promise<void> {
+    await joinWithEnter(page);
+    await expect(log).toContainText('INCOMING CONNECTION: DEEP FIELD');
+    await typeCommand(page, 'OBS>', 'CONNECT');
+    await type('DESIGNATION');
+    await expect(system).toContainText('DEEP FIELD MAIN MENU');
+    await expect(log.getByText('SIGNED IN AS OBS-02FF', { exact: true })).toHaveCount(1);
+  }
+
+  async function showDoorDirectory(): Promise<void> {
+    await type('DOORS');
+    await expect(door).toContainText('DEEP FIELD DOOR DIRECTORY');
+    await expect(button(`[OPEN ${switchboardId}] NIGHT SHIFT SWITCHBOARD`)).toBeVisible();
+    await expect(button(`[OPEN ${deadLetterId}] DEAD LETTER OFFICE`)).toBeVisible();
+  }
+
+  async function exitToMenu(): Promise<void> {
+    await expect(button('EXIT')).toBeVisible();
+    await type('EXIT');
+    await expect(button('DOORS')).toBeVisible();
+    await expect(system).toContainText('DEEP FIELD MAIN MENU');
+    await expect(button('EXIT')).toHaveCount(0);
+    await expect(page.getByLabel('BBS>')).toBeFocused();
+    await expect(log.locator('.network-error')).toHaveCount(0);
+  }
+
+  async function readDoorProgress() {
+    const raw = await page.evaluate((key) => localStorage.getItem(key), SAVE_KEY);
+    if (raw === null) throw new Error('Expected a saved game in localStorage');
+    const { flags, doorState } = JSON.parse(raw) as {
+      flags: string[];
+      doorState: Record<string, string | undefined>;
+    };
+    const switchboard = doorState[switchboardId];
+    const deadLetter = doorState[deadLetterId];
+    return {
+      rewards: flags
+        .filter((flag) => flag === switchboardReward || flag === deadLetterReward)
+        .sort(),
+      switchboard: switchboard === undefined ? undefined : (JSON.parse(switchboard) as unknown),
+      deadLetter: deadLetter === undefined ? undefined : (JSON.parse(deadLetter) as unknown),
+    };
+  }
+
+  await seedSaveOnce(page, completedV1);
+  await page.goto('./');
+  await signIn();
+  expect(await readDoorProgress()).toEqual({
+    rewards: [],
+    switchboard: undefined,
+    deadLetter: undefined,
+  });
+
+  await showDoorDirectory();
+  await type(`OPEN ${switchboardId}`);
+  await expect(door.getByText('SWITCHBOARD', { exact: true })).toBeVisible();
+  await expect(logShift).toHaveCount(0);
+  await type('READ BEACON');
+  await expect(door).toContainText('BEACON: Can start the route. Sends the line tag.');
+  await type('READ BRIDGE');
+  await expect(door).toContainText("BRIDGE: Needs Beacon's line tag. Sends the bridge tone.");
+  await type('READ RETURN');
+  await expect(door).toContainText("RETURN: Needs Bridge's tone to reconnect.");
+  await type('BEACON / BRIDGE / RETURN');
+  await expect(door).toContainText('Circuit steady. All three callers are connected.');
+  await expect(logShift).toBeVisible();
+  expect((await readDoorProgress()).rewards).toEqual([]);
+  await type('LOG SHIFT');
+  await expect(door).toContainText(shiftEnding);
+  await exitToMenu();
+
+  const afterSwitchboard = await readDoorProgress();
+  expect(afterSwitchboard.rewards).toEqual([switchboardReward]);
+  expect(afterSwitchboard.switchboard).toMatchObject({
+    version: 1,
+    payload: {
+      endingId: 'shift-logged',
+      inspectedItemIds: ['beacon-card', 'bridge-card', 'return-card'],
+    },
+  });
+  expect(afterSwitchboard.deadLetter).toBeUndefined();
+
+  await showDoorDirectory();
+  await type(`OPEN ${deadLetterId}`);
+  await expect(door.getByText('FILING COUNTER', { exact: true })).toBeVisible();
+  await expect(fileA).toHaveCount(0);
+  await expect(fileB).toHaveCount(0);
+  await type('READ RECEIPT A');
+  await expect(door).toContainText('Dispatch sequence 208.');
+  await expect(fileA).toHaveCount(0);
+  await expect(fileB).toHaveCount(0);
+  await type('READ RECEIPT B');
+  await expect(door).toContainText('Dispatch sequence 205.');
+  await expect(fileA).toBeVisible();
+  await expect(fileB).toBeVisible();
+  expect((await readDoorProgress()).rewards).toEqual([switchboardReward]);
+  await type('FILE PACKET A');
+  await expect(door).toContainText(filingEnding);
+  await exitToMenu();
+  await expect(log.getByText('SIGNED IN AS OBS-02FF', { exact: true })).toHaveCount(1);
+
+  const afterBoth = await readDoorProgress();
+  expect(afterBoth.rewards).toEqual([deadLetterReward, switchboardReward]);
+  expect(afterBoth.switchboard).toEqual(afterSwitchboard.switchboard);
+  expect(afterBoth.deadLetter).toMatchObject({
+    version: 1,
+    payload: { endingId: 'packet-filed', inspectedItemIds: ['receipt-a', 'receipt-b'] },
+  });
+
+  await page.reload();
+  await signIn();
+  await showDoorDirectory();
+  await type(`OPEN ${switchboardId}`);
+  await expect(door).toContainText(shiftEnding);
+  await expect(logShift).toHaveCount(0);
+  await exitToMenu();
+  await showDoorDirectory();
+  await type(`OPEN ${deadLetterId}`);
+  await expect(door).toContainText(filingEnding);
+  await expect(fileA).toHaveCount(0);
+  await expect(fileB).toHaveCount(0);
+  await exitToMenu();
+  expect(await readDoorProgress()).toEqual(afterBoth);
+});
+
 test('clickable first contact keeps the custom handle and message progress after reload', async ({
   page,
 }) => {
