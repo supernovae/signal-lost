@@ -1,7 +1,7 @@
 {
   "scaffold_revision": 1,
   "version": 1,
-  "swarm_version": "v0.9.1",
+  "swarm_version": "ee4f669007e0f6d0468c0260007f4c4d6253dec4",
   "files": {
     ".claude/commands/swarm-implement.md": "32c8a736d4170cdd94a412bdc1d322411a32a6c0ff283fdb9d967689ed68acb5",
     ".claude/commands/swarm-onboard.md": "a673c44bc7f6eebfe24dd29ea403b4630d95629b9b4cc5717da3358c22b5d41b",
@@ -14,7 +14,7 @@
     ".github/ISSUE_TEMPLATE/swarm-feature.yml": "cf6f1d5848b3242e508e83fda81214e29fb045d2c91f496dcc19121031aa4bfb",
     ".github/ISSUE_TEMPLATE/swarm-refactor.yml": "58a0f915d6aa13d37dc3c943fb7f9f01c6ace686468aed5e8817de96d0d47d45",
     ".github/ISSUE_TEMPLATE/swarm-workunit.yml": "8c6bb159a2250f6d7554c2f6d3c91915d221576e698a1f6a00c360bbacfce891",
-    ".github/workflows/swarm-validate.yml": "2b30d1c886ed6bf485c9dc63bf0e0c50f380eb1adfa5a60cc416c4849df40689",
+    ".github/workflows/swarm-validate.yml": "2f0ffeea93f17617a8de5c39e5b8d54449b642804270f85650fffbdf9814698e",
     ".opencode/commands/swarm-implement.md": "32c8a736d4170cdd94a412bdc1d322411a32a6c0ff283fdb9d967689ed68acb5",
     ".opencode/commands/swarm-onboard.md": "a673c44bc7f6eebfe24dd29ea403b4630d95629b9b4cc5717da3358c22b5d41b",
     ".opencode/commands/swarm-plan.md": "12f21782992239793cde444f2ddbc37c1dd4d2ad575710f7f84d038bafb1b3fa",
@@ -25,7 +25,7 @@
     ".swarm/architecture.md": "4e2244562d7fe35d025df91ceae827d05eeecf8a7ec691f4f56d8307c54b3c1c",
     ".swarm/config.yaml": "5e20919a624c6c2886ccba41101b873d6871dcf1d71780550290f29092e00205",
     ".swarm/contracts/artifact.schema.json": "2c9507a9ce2eeb383a3cc81783e9a5ee4ece094095bc014a19ab57f3af6c1a6a",
-    ".swarm/contracts/workunit.schema.json": "e253db94aceaf4cc2f35ca8e33adc940d869b059f739b7d367bf901a2f1b58e4",
+    ".swarm/contracts/workunit.schema.json": "a41cf52de11e66eda209d46d3fa39ca26a5c601f1a4b9de1496ad2dd6e9b3177",
     ".swarm/conventions.md": "6eb6eaaa43dc21b099cd461b0a0aa0450563111033577aea223f9098f40d66e0",
     ".swarm/goals.md": "c7232ef598cceff048634a40a29fee2c33df1069a55cedae86570cfbcc1c3661",
     ".swarm/project.md": "a7fa69aaee196a91200f26a31357212755528f70ad9bd810388f1f90375ad921",
