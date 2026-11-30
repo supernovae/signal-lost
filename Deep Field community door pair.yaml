@@ -29,6 +29,9 @@
   acceptance:
     - 'A focused lifecycle test demonstrates clue inspection, a recoverable wrong route, correct routing and a single persisted door-specific reward after replay.'
     - 'The door checker passes for night-shift-switchboard, the player can exit to the BBS, and the approval criteria can be verified offline on Node 24.'
+  expected_writes:
+    - content/doors/night-shift-switchboard.json
+    - tests/unit/doors/night-shift-switchboard.test.ts
   workflow: 'feature'
   gate: 'agent'
   depends_on:
