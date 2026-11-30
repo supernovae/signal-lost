@@ -9,7 +9,7 @@ import { applyBbsEffect, createBbsProgress } from '../../src/bbs/progress.ts';
 import { evaluate } from '../../src/content/conditions.ts';
 import { projectEntryContent } from '../../src/content/browser-split.ts';
 import { readContentDir } from '../../src/content/node.ts';
-import type { Content } from '../../src/content/schema.ts';
+import type { AdventureDoor, Content } from '../../src/content/schema.ts';
 import { loadContent } from '../../src/content/validate.ts';
 import { createBbsDoorSession } from '../../src/bbs/door-session.ts';
 import { createDoorHost } from '../../src/doors/host.ts';
@@ -27,6 +27,31 @@ const contentDir = resolve('content');
 const completed = new Set(['completed:episode.000']);
 const bundledFiles = readContentDir(contentDir);
 const { content } = loadContent(bundledFiles);
+const catalogProbe: AdventureDoor = {
+  kind: 'adventure',
+  id: 'bbs-door-catalog-probe',
+  name: 'RELAY CHECKPOINT',
+  description: 'A short visit to a relay checkpoint.',
+  attribution: { author: 'Test' },
+  version: 1,
+  requires: 'completed:episode.000',
+  rewards: [],
+  returnTo: 'bbs-menu',
+  startLocationId: 'console',
+  locations: [
+    {
+      id: 'console',
+      title: 'RELAY CONSOLE',
+      description: ['The console is ready for a relay check.'],
+      actions: [{ kind: 'end', command: 'CHECK RELAY', label: 'Check relay', endingId: 'checked' }],
+    },
+  ],
+  items: [],
+  flags: [],
+  endings: [{ id: 'checked', text: ['The relay check is complete.'] }],
+  orderPuzzles: [],
+  rewardRules: [],
+};
 const banner = [
   'OBSERVER NETWORK RELAY 07',
   'SYSTEM STATUS: DEGRADED',
@@ -1177,6 +1202,8 @@ describe('the Q17 investigation', () => {
     session: LiveSession,
     proofRoutes: Desk[],
     forgeOpened: boolean,
+    records: Content,
+    probeCommand?: string,
   ) {
     const { run, noWrite, bbs, data, storage } = session;
     const receiptKey = `message:${receiptId}`;
@@ -1238,7 +1265,7 @@ describe('the Q17 investigation', () => {
     expect(action('APPLY')?.disabled).toBe(true);
 
     if (proofRoutes.length === 2) {
-      const refused = await liveSession(sessionData(memoryStorage(storage.value)));
+      const refused = await liveSession(sessionData(memoryStorage(storage.value)), records);
       await openRecovery(refused);
       const bytes = refused.storage.value;
       refused.storage.setItem.mockImplementationOnce(() => {
@@ -1281,7 +1308,7 @@ describe('the Q17 investigation', () => {
     expect(bbs.screen().phase).toBe('directory');
     expect(session.commands()).toContain(annex);
 
-    const next = await liveSession(reloaded);
+    const next = await liveSession(reloaded, records);
     expectWorld(next.data, true, forgeOpened);
     await openRecovery(next);
     expect(await next.noWrite(restore)).toEqual(output);
@@ -1292,12 +1319,16 @@ describe('the Q17 investigation', () => {
     );
     await next.run('BACK');
     await next.run('DOORS');
-    expect(next.commands().filter((command) => command.startsWith('OPEN '))).toEqual([
-      'OPEN forgotten-archive',
-      'OPEN relay-trivia',
-      'OPEN signal-hunter',
-      'OPEN relay-trader',
-    ]);
+    const commands = next.commands();
+    if (probeCommand) expect(commands).toContain(probeCommand);
+    expect(commands).toEqual(
+      expect.arrayContaining([
+        'OPEN forgotten-archive',
+        'OPEN relay-trivia',
+        'OPEN signal-hunter',
+        'OPEN relay-trader',
+      ]),
+    );
     await next.run('BACK');
     expect(next.commands()).toContain(annex);
     expect(await next.run(annex)).toContain('SPOOL-02 BUILD RECIPE: SC-1 → QR-1 → RW-1');
@@ -1335,9 +1366,26 @@ describe('the Q17 investigation', () => {
     archivedVoices(bbsJourney);
   }
 
-  it.each(cases)(
-    'restores SPOOL-02 through $route.title and the training shelf with FORGE opened=$forgeOpened',
-    async ({ route, forgeOpened }) => {
+  it.each([
+    ...cases.map((entry) => ({ ...entry, catalog: 'shipped door catalog', withProbe: false })),
+    { route: desk.custody, forgeOpened: true, catalog: 'expanded door catalog', withProbe: true },
+  ])(
+    'restores SPOOL-02 through $route.title and the training shelf with FORGE opened=$forgeOpened ($catalog)',
+    async ({ route, forgeOpened, withProbe }) => {
+      let records = content;
+      const probeCommand = withProbe ? `OPEN ${catalogProbe.id}` : undefined;
+      if (withProbe) {
+        const probeFile = `content/doors/${catalogProbe.id}.json`;
+        const loaded = loadContent({ ...bundledFiles, [probeFile]: catalogProbe });
+        expect(loaded.errors).toEqual([]);
+        expect(loaded.manifest.entries).toContainEqual({
+          id: catalogProbe.id,
+          kind: 'doors',
+          file: probeFile,
+        });
+        records = loaded.content;
+      }
+
       const journey = start(forgeOpened);
       const openCommand = 'OPEN forgotten-archive';
       const learnedFlag = 'spool-02-order-learned';
@@ -1345,17 +1393,19 @@ describe('the Q17 investigation', () => {
       const inspectFirst = 'Inspect all three training fragments before recording the procedure.';
 
       async function expectClosed() {
-        const directory = await liveSession(journey);
+        const directory = await liveSession(journey, records);
         await directory.run('DOORS');
-        expect(directory.commands()).not.toContain(openCommand);
-        expect(directory.commands().filter((command) => command.startsWith('OPEN '))).toEqual([
-          'OPEN relay-trivia',
-        ]);
-        expect(await directory.run(openCommand)).toContain('DOOR UNAVAILABLE.');
+        const commands = directory.commands();
+        if (probeCommand) expect(commands).toContain(probeCommand);
+        expect(commands).toContain('OPEN relay-trivia');
+        expect(commands).not.toContain(openCommand);
+        expect(commands).not.toContain('OPEN signal-hunter');
+        expect(commands).not.toContain('OPEN relay-trader');
+        expect(await directory.noWrite('OPEN forgotten-archive')).toContain('DOOR UNAVAILABLE.');
         expect(directory.bbs.screen().phase).toBe('doors');
       }
 
-      const unproven = await liveSession(journey);
+      const unproven = await liveSession(journey, records);
       await expectLocked(unproven, forgeOpened);
       await unproven.run('MENU');
       await unproven.run('DIRECTORY');
@@ -1377,7 +1427,7 @@ describe('the Q17 investigation', () => {
         'deferred-verified',
       ]);
 
-      const initial = await liveSession(journey);
+      const initial = await liveSession(journey, records);
       await expectLocked(initial, forgeOpened);
       await openRecovery(initial);
       expect(initial.commands()).toEqual(['BACK', 'MENU', 'HELP', 'DISCONNECT']);
@@ -1405,7 +1455,7 @@ describe('the Q17 investigation', () => {
           endingId: null,
         },
       });
-      const restored = await liveSession(partial);
+      const restored = await liveSession(partial, records);
       await restored.run('DOORS');
       expect(await restored.run(openCommand)).toContain('TRAINING SHELF');
       expect(await restored.run('SEAL / ACK / ROUTE')).toContain(
@@ -1445,7 +1495,7 @@ describe('the Q17 investigation', () => {
       expect(afterExit.data.flags).toEqual([...journey.data.flags, learnedFlag]);
       expect(afterExit.data.episodes).toEqual(journey.data.episodes);
       expect(afterExit.data.locations).toEqual(journey.data.locations);
-      const reopened = await liveSession(afterExit);
+      const reopened = await liveSession(afterExit, records);
       await reopened.run('DOORS');
       await reopened.run(openCommand);
       expect(await reopened.run('VESTIBULE')).toContain('ARCHIVE VESTIBULE');
@@ -1461,6 +1511,7 @@ describe('the Q17 investigation', () => {
       knowledgeOnly.flags = knowledgeOnly.flags.filter((flag) => flag !== 'deferred-verified');
       const withoutProof = await liveSession(
         sessionData(memoryStorage(JSON.stringify(knowledgeOnly))),
+        records,
       );
       expect(withoutProof.data.events.fired).toContain(route.resultId);
       expect(withoutProof.data.flags).toContain(learnedFlag);
@@ -1479,7 +1530,7 @@ describe('the Q17 investigation', () => {
         submit(both, desk.headers);
         proofRoutes.push(desk.headers);
       }
-      await finishRestoration(reopened, proofRoutes, forgeOpened);
+      await finishRestoration(reopened, proofRoutes, forgeOpened, records, probeCommand);
     },
   );
 
