@@ -12,3 +12,8 @@ In a full checkout, set `merge` to each linked SHA in turn and save `git diff --
 The initial two-worker run selected both game tasks with zero predicted overlap. Both planners stopped before implementation after finding two fixed full-list assertions in `tests/unit/bbs.test.ts`. WorkUnit #67 fixed them in PR #68 as a shared prerequisite outside the two game merges counted above. The resumed two-worker run again admitted both tasks with zero declared overlap. [Shared test prerequisite](door-pair.md#shared-test-prerequisite) · [WorkUnit #67](https://github.com/supernovae/signal-lost/issues/67) · [PR #68](https://github.com/supernovae/signal-lost/pull/68)
 
 **Go with one change for the next pair.** Keep per-door ownership and a shared integration PR. Check catalog tests for fixed full-list assertions before scheduling the game tasks, and land any shared test fixes before the parallel work begins.
+
+## Integration PR checklist
+
+- [ ] **Browser tests / e2e (Chromium)** passes on the integration PR and runs `keyboard completes both community doors and preserves independent rewards` from `tests/e2e/bbs.spec.ts`. [Browser tests workflow](../../.github/workflows/browser-tests.yml)
+- [ ] **Maintainer playthrough** starts with Episode 000 complete and both doors unplayed. Play both by keyboard in one Deep Field sign-in, return to the BBS after each, then reload and reopen both. Confirm their distinct saved endings and one occurrence each of `night-shift-switchboard-routed` and `dead-letter-office-filed` in `signal-lost.save`. Record the browser and tested revision in the PR.
