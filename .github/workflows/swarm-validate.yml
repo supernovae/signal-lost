@@ -28,7 +28,7 @@ jobs:
           cache: false
       - name: Install pinned SwarmOS validator
         env:
-          SWARM_VERSION: v0.9.1
+          SWARM_VERSION: 0f887b258b497ba6b1efe5303c2fe417791cd248
           GOBIN: ${{ runner.temp }}/swarm-bin
         working-directory: ${{ runner.temp }}
         run: go install github.com/supernovae/swarmos/cmd/swarm@"$SWARM_VERSION"
