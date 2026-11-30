@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { getBbsOffer } from '../../src/bbs/bbs.ts';
 import { createBbsDoorSession } from '../../src/bbs/door-session.ts';
 import { readContentDir } from '../../src/content/node.ts';
+import type { AdventureDoor } from '../../src/content/schema.ts';
 import { loadContent } from '../../src/content/validate.ts';
 import type { DoorPayload, RunningDoor } from '../../src/doors/contract.ts';
 import { createDoorHost } from '../../src/doors/host.ts';
@@ -11,7 +12,11 @@ import tiny from '../fixtures/tiny-adventure.json';
 
 const files = readContentDir('content');
 const bundled = loadContent(files);
-const adventure = bundled.content.doors.find((door) => door.kind === 'adventure')!;
+const archiveDoor = bundled.content.doors.find((door) => door.id === 'forgotten-archive');
+if (archiveDoor?.kind !== 'adventure') {
+  throw new Error('Expected the bundled Forgotten Archive adventure');
+}
+const adventure = archiveDoor;
 const chapter = 'completed:episode.000';
 const proof = 'flag:deferred-verified';
 const learned = 'flag:spool-02-order-learned';
@@ -27,6 +32,32 @@ const inspectCommands = fragments.map((name) => `INSPECT ${name} FRAGMENT`);
 const correctOrder = 'SEAL / ROUTE / ACK';
 const notebook = 'TRAINING NOTEBOOK: SEAL / ROUTE / ACK.';
 const decisionCommands = ['INDEX COPY', 'SEALED REFERENCES'];
+
+const catalogGrowthProbe: AdventureDoor = {
+  kind: 'adventure',
+  id: 'catalog-growth-probe',
+  name: 'RELAY CHECKPOINT',
+  description: 'A short visit to a relay checkpoint.',
+  attribution: { author: 'Test' },
+  version: 1,
+  requires: chapter,
+  rewards: [],
+  returnTo: 'bbs-menu',
+  startLocationId: 'console',
+  locations: [
+    {
+      id: 'console',
+      title: 'RELAY CONSOLE',
+      description: ['The console is ready for a relay check.'],
+      actions: [{ kind: 'end', command: 'CHECK RELAY', label: 'Check relay', endingId: 'checked' }],
+    },
+  ],
+  items: [],
+  flags: [],
+  endings: [{ id: 'checked', text: ['The relay check is complete.'] }],
+  orderPuzzles: [],
+  rewardRules: [],
+};
 
 function memorySave() {
   let bytes: string | null = null;
@@ -369,14 +400,43 @@ describe('Forgotten Archive', () => {
     ]);
   });
 
-  it('discovers a second adventure from fixture JSON through the same host', async () => {
+  it.each([
+    { catalog: 'the shipped catalog', withProbe: false },
+    { catalog: 'the expanded catalog', withProbe: true },
+  ])('discovers an injected adventure in $catalog', async ({ withProbe }) => {
+    const probeFile = `content/doors/${catalogGrowthProbe.id}.json`;
+    const catalogFiles = withProbe ? { ...files, [probeFile]: catalogGrowthProbe } : files;
+    const catalog = loadContent(catalogFiles);
+    expect(catalog.errors).toEqual([]);
+    const catalogRegistry = createDoorRegistry(catalog.content.doors);
     const file = 'content/doors/tiny-adventure.json';
-    expect(Object.hasOwn(files, file)).toBe(false);
-    expect(
-      bundled.manifest.entries.filter(({ kind }) => kind === 'doors').map(({ id }) => id),
-    ).toEqual(['forgotten-archive', 'relay-trivia']);
-    expect(registry.find(tiny.id, admission)).toBeUndefined();
-    const loaded = loadContent({ ...files, [file]: tiny });
+    expect(Object.hasOwn(catalogFiles, file)).toBe(false);
+    const doorIds = catalog.manifest.entries
+      .filter(({ kind }) => kind === 'doors')
+      .map(({ id }) => id);
+    expect(doorIds).toEqual(expect.arrayContaining(['forgotten-archive', 'relay-trivia']));
+    expect(doorIds).not.toContain(tiny.id);
+    expect(catalogRegistry.find(tiny.id, admission)).toBeUndefined();
+
+    if (withProbe) {
+      expect(catalog.manifest.entries).toContainEqual({
+        id: catalogGrowthProbe.id,
+        kind: 'doors',
+        file: probeFile,
+      });
+      const data = freshSave(42);
+      data.episodes.push('episode.000');
+      const host = createDoorHost(catalogRegistry, data, () => true);
+      expect(await host.launch(catalogGrowthProbe.id)).toMatchObject({
+        screen: { lines: expect.arrayContaining(['RELAY CONSOLE']) },
+      });
+      expect(host.input('CHECK RELAY')).toMatchObject({
+        screen: { lines: expect.arrayContaining(['The relay check is complete.']) },
+      });
+      expect(host.exit()).toEqual(returnToMenu);
+    }
+
+    const loaded = loadContent({ ...catalogFiles, [file]: tiny });
     expect(loaded.errors).toEqual([]);
     expect(loaded.manifest.entries).toContainEqual({ id: tiny.id, kind: 'doors', file });
     const data = freshSave(42);
