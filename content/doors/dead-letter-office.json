@@ -1,0 +1,122 @@
+{
+  "kind": "adventure",
+  "id": "dead-letter-office",
+  "name": "DEAD LETTER OFFICE",
+  "description": "Two unsigned packets claim the same delivery tray. Decide which one goes to the spool.",
+  "attribution": {
+    "author": "SIGNAL//LOST contributors",
+    "creditKind": "placeholder"
+  },
+  "version": 1,
+  "requires": { "all": [] },
+  "returnTo": "bbs-menu",
+  "rewards": ["flag:dead-letter-office-filed"],
+  "startLocationId": "counter",
+  "locations": [
+    {
+      "id": "counter",
+      "title": "FILING COUNTER",
+      "description": [
+        "Volunteer archivist, send the live packet to the delivery spool.",
+        "For the same tray, the later dispatch sequence supersedes the earlier receipt.",
+        "Compare both receipts here, or read the dispatch register at the register desk.",
+        "Filing closes the case for this save."
+      ],
+      "actions": [
+        {
+          "kind": "inspect",
+          "command": "READ RECEIPT A",
+          "label": "Read receipt A",
+          "itemId": "receipt-a"
+        },
+        {
+          "kind": "inspect",
+          "command": "READ RECEIPT B",
+          "label": "Read receipt B",
+          "itemId": "receipt-b"
+        },
+        {
+          "kind": "move",
+          "command": "REGISTER",
+          "label": "Visit register desk",
+          "toLocationId": "register-desk"
+        },
+        {
+          "kind": "end",
+          "command": "FILE PACKET A",
+          "label": "File packet A",
+          "endingId": "packet-filed",
+          "when": {
+            "any": [{ "all": ["read:receipt-a", "read:receipt-b"] }, "read:dispatch-register"]
+          }
+        },
+        {
+          "kind": "end",
+          "command": "FILE PACKET B",
+          "label": "File packet B",
+          "endingId": "duplicate-held",
+          "when": {
+            "any": [{ "all": ["read:receipt-a", "read:receipt-b"] }, "read:dispatch-register"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "register-desk",
+      "title": "REGISTER DESK",
+      "description": [
+        "The dispatch register records which releases are still live. Filing takes place at the counter."
+      ],
+      "actions": [
+        {
+          "kind": "inspect",
+          "command": "READ REGISTER",
+          "label": "Read dispatch register",
+          "itemId": "dispatch-register"
+        },
+        {
+          "kind": "move",
+          "command": "COUNTER",
+          "label": "Return to filing counter",
+          "toLocationId": "counter"
+        }
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "receipt-a",
+      "text": ["Receipt A claims live release for Tray 4.", "Dispatch sequence 208."]
+    },
+    {
+      "id": "receipt-b",
+      "text": ["Receipt B claims live release for Tray 4.", "Dispatch sequence 205."]
+    },
+    {
+      "id": "dispatch-register",
+      "text": [
+        "Tray 4 dispatch register",
+        "Packet A (208) is live.",
+        "Packet B (205) is superseded."
+      ]
+    }
+  ],
+  "flags": [],
+  "endings": [
+    {
+      "id": "packet-filed",
+      "text": ["Live packet accepted to the delivery spool."]
+    },
+    {
+      "id": "duplicate-held",
+      "text": ["Duplicate held for review."]
+    }
+  ],
+  "orderPuzzles": [],
+  "rewardRules": [
+    {
+      "reward": "flag:dead-letter-office-filed",
+      "when": "completed:packet-filed"
+    }
+  ]
+}
