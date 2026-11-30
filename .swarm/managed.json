@@ -1,7 +1,7 @@
 {
   "scaffold_revision": 1,
   "version": 1,
-  "swarm_version": "ee4f669007e0f6d0468c0260007f4c4d6253dec4",
+  "swarm_version": "0f887b258b497ba6b1efe5303c2fe417791cd248",
   "files": {
     ".claude/commands/swarm-implement.md": "32c8a736d4170cdd94a412bdc1d322411a32a6c0ff283fdb9d967689ed68acb5",
     ".claude/commands/swarm-onboard.md": "a673c44bc7f6eebfe24dd29ea403b4630d95629b9b4cc5717da3358c22b5d41b",
@@ -14,7 +14,7 @@
     ".github/ISSUE_TEMPLATE/swarm-feature.yml": "cf6f1d5848b3242e508e83fda81214e29fb045d2c91f496dcc19121031aa4bfb",
     ".github/ISSUE_TEMPLATE/swarm-refactor.yml": "58a0f915d6aa13d37dc3c943fb7f9f01c6ace686468aed5e8817de96d0d47d45",
     ".github/ISSUE_TEMPLATE/swarm-workunit.yml": "8c6bb159a2250f6d7554c2f6d3c91915d221576e698a1f6a00c360bbacfce891",
-    ".github/workflows/swarm-validate.yml": "2f0ffeea93f17617a8de5c39e5b8d54449b642804270f85650fffbdf9814698e",
+    ".github/workflows/swarm-validate.yml": "4a1d3846f2cc3949b4ca790ab1d33e8ba93464d3cb25349e25156a74174c76d9",
     ".opencode/commands/swarm-implement.md": "32c8a736d4170cdd94a412bdc1d322411a32a6c0ff283fdb9d967689ed68acb5",
     ".opencode/commands/swarm-onboard.md": "a673c44bc7f6eebfe24dd29ea403b4630d95629b9b4cc5717da3358c22b5d41b",
     ".opencode/commands/swarm-plan.md": "12f21782992239793cde444f2ddbc37c1dd4d2ad575710f7f84d038bafb1b3fa",
