@@ -1,0 +1,126 @@
+{
+  "kind": "adventure",
+  "id": "night-shift-switchboard",
+  "name": "NIGHT SHIFT SWITCHBOARD",
+  "description": "Read the line cards and reconnect three interrupted callers.",
+  "attribution": {
+    "author": "SIGNAL//LOST contributors",
+    "creditKind": "placeholder"
+  },
+  "version": 1,
+  "requires": { "all": [] },
+  "returnTo": "bbs-menu",
+  "rewards": ["flag:night-shift-switchboard-routed"],
+  "startLocationId": "switchboard",
+  "locations": [
+    {
+      "id": "switchboard",
+      "title": "SWITCHBOARD",
+      "description": [
+        "Three callers are on hold. Read their line cards before choosing a route.",
+        "Each caller must receive any signal it needs from an earlier caller in the route."
+      ],
+      "actions": [
+        {
+          "kind": "inspect",
+          "command": "READ BEACON",
+          "label": "Read Beacon",
+          "itemId": "beacon-card"
+        },
+        {
+          "kind": "inspect",
+          "command": "READ BRIDGE",
+          "label": "Read Bridge",
+          "itemId": "bridge-card"
+        },
+        {
+          "kind": "inspect",
+          "command": "READ RETURN",
+          "label": "Read Return",
+          "itemId": "return-card"
+        },
+        {
+          "kind": "order",
+          "command": "BEACON / BRIDGE / RETURN",
+          "label": "Beacon / Bridge / Return",
+          "puzzleId": "caller-route",
+          "operationIds": ["beacon", "bridge", "return"]
+        },
+        {
+          "kind": "order",
+          "command": "BEACON / RETURN / BRIDGE",
+          "label": "Beacon / Return / Bridge",
+          "puzzleId": "caller-route",
+          "operationIds": ["beacon", "return", "bridge"]
+        },
+        {
+          "kind": "order",
+          "command": "BRIDGE / BEACON / RETURN",
+          "label": "Bridge / Beacon / Return",
+          "puzzleId": "caller-route",
+          "operationIds": ["bridge", "beacon", "return"]
+        },
+        {
+          "kind": "order",
+          "command": "BRIDGE / RETURN / BEACON",
+          "label": "Bridge / Return / Beacon",
+          "puzzleId": "caller-route",
+          "operationIds": ["bridge", "return", "beacon"]
+        },
+        {
+          "kind": "order",
+          "command": "RETURN / BEACON / BRIDGE",
+          "label": "Return / Beacon / Bridge",
+          "puzzleId": "caller-route",
+          "operationIds": ["return", "beacon", "bridge"]
+        },
+        {
+          "kind": "order",
+          "command": "RETURN / BRIDGE / BEACON",
+          "label": "Return / Bridge / Beacon",
+          "puzzleId": "caller-route",
+          "operationIds": ["return", "bridge", "beacon"]
+        },
+        {
+          "kind": "end",
+          "command": "LOG SHIFT",
+          "label": "Log shift",
+          "when": "flag:circuit-steady",
+          "endingId": "shift-logged"
+        }
+      ]
+    }
+  ],
+  "items": [
+    { "id": "beacon-card", "text": ["BEACON: Can start the route. Sends the line tag."] },
+    { "id": "bridge-card", "text": ["BRIDGE: Needs Beacon's line tag. Sends the bridge tone."] },
+    { "id": "return-card", "text": ["RETURN: Needs Bridge's tone to reconnect."] }
+  ],
+  "flags": ["circuit-steady"],
+  "endings": [{ "id": "shift-logged", "text": ["Shift logged. All three callers routed."] }],
+  "orderPuzzles": [
+    {
+      "id": "caller-route",
+      "requiredItemIds": ["beacon-card", "bridge-card", "return-card"],
+      "operations": [
+        { "id": "beacon", "inputs": [], "outputs": ["line-tag"] },
+        {
+          "id": "bridge",
+          "inputs": [{ "token": "line-tag", "missing": ["Bridge needs Beacon's line tag."] }],
+          "outputs": ["bridge-tone"]
+        },
+        {
+          "id": "return",
+          "inputs": [{ "token": "bridge-tone", "missing": ["Return needs Bridge's tone."] }],
+          "outputs": []
+        }
+      ],
+      "successFlag": "circuit-steady",
+      "inspectFirst": ["Read all three line cards before routing the callers."],
+      "success": ["Circuit steady. All three callers are connected."]
+    }
+  ],
+  "rewardRules": [
+    { "reward": "flag:night-shift-switchboard-routed", "when": "completed:shift-logged" }
+  ]
+}
