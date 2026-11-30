@@ -44,6 +44,9 @@
   acceptance:
     - 'A focused lifecycle test covers inspecting evidence in either order, two distinguishable outcomes and persistence on re-entry without a duplicate reward.'
     - 'The door checker passes for dead-letter-office and both outcomes can return to the BBS. Use readable terminal feedback and keyboard actions.'
+  expected_writes:
+    - content/doors/dead-letter-office.json
+    - tests/unit/doors/dead-letter-office.test.ts
   workflow: 'feature'
   gate: 'agent'
   depends_on:
