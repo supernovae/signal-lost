@@ -18,6 +18,8 @@
     - 'Include a reproducible Git command and a Markdown table/chart of shared vs door-specific changed files for PRs #50/#51. State the sample and its limits.'
     - 'Sketch each play loop as a GitHub-renderable Mermaid graph. Map every action to the existing JSON vocabulary and show which files each child owns.'
     - 'Record go, revise or stop independently for each design, with reasons. If an engine change is necessary, give the maintainer a bounded follow-up and pause that door.'
+  expected_writes:
+    - docs/research/door-pair.md
   workflow: 'feature'
   gate: 'agent'
 - title: 'Build NIGHT SHIFT SWITCHBOARD as a community BBS door'
